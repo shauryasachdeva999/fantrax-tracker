@@ -1,0 +1,4 @@
+fantraxapi
+selenium
+webdriver-manager
+requests
