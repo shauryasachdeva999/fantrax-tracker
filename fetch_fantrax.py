@@ -1,4 +1,4 @@
-import csv, os, pickle, time
+import csv, os, pickle, sys, time, traceback
 from requests import Session
 from selenium import webdriver
 from selenium.webdriver import Keys
@@ -27,6 +27,20 @@ def new_request(league, methods):
         return new_request(league, methods)
 
 api.request = new_request
+
+# Fix: the library expects daily scoring dates and crashes on weekly
+# gameweek leagues. We skip that daily-dates part because we don't need it.
+old_init = api.get_init_info
+
+def new_init(league):
+    r = old_init(league)
+    try:
+        r[2]["dates"] = []
+    except Exception:
+        pass
+    return r
+
+api.get_init_info = new_init
 
 def add_cookie(session: Session, ignore_cookie=False):
     if not ignore_cookie and os.path.exists(COOKIE_FILE):
@@ -58,22 +72,38 @@ def add_cookie(session: Session, ignore_cookie=False):
         session.cookies.set(c["name"], c["value"])
 
 league = League(LEAGUE_ID)
+print("League loaded:", league.name)
 
-with open("standings.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["Rank", "Team", "W", "L", "T", "Points",
-                "Points For", "Points Against", "Streak"])
-    for rank, r in league.standings().ranks.items():
-        w.writerow([rank, r.team.name, r.win, r.loss, r.tie, r.points,
-                    r.points_for, r.points_against, r.streak])
+def write_standings():
+    with open("standings.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Rank", "Team", "W", "L", "T", "Points",
+                    "Points For", "Points Against", "Streak"])
+        for rank, r in league.standings().ranks.items():
+            w.writerow([rank, r.team.name, r.win, r.loss, r.tie, r.points,
+                        r.points_for, r.points_against, r.streak])
 
-with open("weekly_scores.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["Period", "Start", "End", "Complete",
-                "Away", "Away Score", "Home", "Home Score"])
-    for num, p in league.scoring_period_results().items():
-        for m in p.matchups:
-            w.writerow([num, p.start, p.end, p.complete,
-                        m.away.name, m.away_score, m.home.name, m.home_score])
+def write_scores():
+    with open("weekly_scores.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Period", "Start", "End", "Complete",
+                    "Away", "Away Score", "Home", "Home Score"])
+        for num, p in league.scoring_period_results().items():
+            for m in p.matchups:
+                w.writerow([num, p.start, p.end, p.complete,
+                            m.away.name, m.away_score,
+                            m.home.name, m.home_score])
 
-print("Done")
+failed = []
+for label, fn in [("standings", write_standings),
+                  ("weekly scores", write_scores)]:
+    try:
+        fn()
+        print("OK:", label)
+    except Exception:
+        traceback.print_exc()
+        failed.append(label)
+
+if len(failed) == 2:
+    sys.exit(1)
+print("Done. Failed parts:", failed or "none")
