@@ -88,7 +88,7 @@ def write_scores():
         w = csv.writer(f)
         w.writerow(["Period", "Start", "End", "Complete",
                     "Away", "Away Score", "Home", "Home Score"])
-        for num, p in league.scoring_period_results().items():
+        for num, p in league.scoring_period_results(playoffs=False).items():
             for m in p.matchups:
                 w.writerow([num, p.start, p.end, p.complete,
                             m.away.name, m.away_score,
