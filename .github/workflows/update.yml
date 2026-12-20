@@ -22,6 +22,6 @@ jobs:
       - run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add standings.csv weekly_scores.csv
+          git add standings.csv weekly_scores.csv custom_standings.csv
           git commit -m "Update data" || echo "No changes"
           git push
