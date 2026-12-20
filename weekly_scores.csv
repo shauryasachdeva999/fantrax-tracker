@@ -1,1 +1,141 @@
-Period,Start,End,Complete,Away,Away Score,Home,Home Score
+Gameweek,Start,End,Status,Away,Away Score,Home,Home Score,Margin,Away Result,Home Result
+1,2026-08-21,2026-08-27,Complete,Kobbie Khushi Kobbie Gum,82.25,Bajrangi Bryan-jan,84.25,2.0,D,D
+1,2026-08-21,2026-08-27,Complete,Haa (th mein) lund FC,73.75,Hachi CF,131.5,57.75,L,W
+1,2026-08-21,2026-08-27,Complete,John Konstantinos,115.75,Calafiori Burrito,134.5,18.75,L,W
+1,2026-08-21,2026-08-27,Complete,DoofenshWirtz Evil Inc.,124.0,Seskoffender FC,127.75,3.75,D,D
+2,2026-08-28,2026-09-03,Complete,Bajrangi Bryan-jan,119.25,Haa (th mein) lund FC,99.75,19.5,W,L
+2,2026-08-28,2026-09-03,Complete,Kobbie Khushi Kobbie Gum,176.75,John Konstantinos,119.75,57.0,W,L
+2,2026-08-28,2026-09-03,Complete,Hachi CF,121.25,DoofenshWirtz Evil Inc.,111.0,10.25,W,L
+2,2026-08-28,2026-09-03,Complete,Calafiori Burrito,152.0,Seskoffender FC,119.25,32.75,W,L
+3,2026-09-04,2026-09-10,Complete,John Konstantinos,82.25,Bajrangi Bryan-jan,110.75,28.5,L,W
+3,2026-09-04,2026-09-10,Complete,DoofenshWirtz Evil Inc.,137.75,Haa (th mein) lund FC,123.0,14.75,W,L
+3,2026-09-04,2026-09-10,Complete,Seskoffender FC,78.5,Kobbie Khushi Kobbie Gum,104.0,25.5,L,W
+3,2026-09-04,2026-09-10,Complete,Calafiori Burrito,110.75,Hachi CF,75.75,35.0,W,L
+4,2026-09-11,2026-09-17,Complete,Bajrangi Bryan-jan,100.75,DoofenshWirtz Evil Inc.,115.5,14.75,L,W
+4,2026-09-11,2026-09-17,Complete,John Konstantinos,107.5,Seskoffender FC,106.0,1.5,D,D
+4,2026-09-11,2026-09-17,Complete,Haa (th mein) lund FC,144.25,Calafiori Burrito,134.75,9.5,D,D
+4,2026-09-11,2026-09-17,Complete,Kobbie Khushi Kobbie Gum,130.0,Hachi CF,142.75,12.75,L,W
+5,2026-09-18,2026-10-08,Complete,Seskoffender FC,82.0,Bajrangi Bryan-jan,78.25,3.75,D,D
+5,2026-09-18,2026-10-08,Complete,Calafiori Burrito,120.5,DoofenshWirtz Evil Inc.,119.75,0.75,D,D
+5,2026-09-18,2026-10-08,Complete,Hachi CF,119.75,John Konstantinos,139.0,19.25,L,W
+5,2026-09-18,2026-10-08,Complete,Kobbie Khushi Kobbie Gum,205.75,Haa (th mein) lund FC,96.5,109.25,W,L
+6,2026-10-09,2026-10-15,Complete,Bajrangi Bryan-jan,93.0,Calafiori Burrito,110.5,17.5,L,W
+6,2026-10-09,2026-10-15,Complete,Seskoffender FC,94.0,Hachi CF,113.0,19.0,L,W
+6,2026-10-09,2026-10-15,Complete,DoofenshWirtz Evil Inc.,101.75,Kobbie Khushi Kobbie Gum,88.0,13.75,W,L
+6,2026-10-09,2026-10-15,Complete,John Konstantinos,103.25,Haa (th mein) lund FC,84.25,19.0,W,L
+7,2026-10-16,2026-10-22,Complete,Hachi CF,122.75,Bajrangi Bryan-jan,143.5,20.75,L,W
+7,2026-10-16,2026-10-22,Complete,Kobbie Khushi Kobbie Gum,110.75,Calafiori Burrito,99.5,11.25,W,L
+7,2026-10-16,2026-10-22,Complete,Haa (th mein) lund FC,156.75,Seskoffender FC,91.5,65.25,W,L
+7,2026-10-16,2026-10-22,Complete,John Konstantinos,115.5,DoofenshWirtz Evil Inc.,111.25,4.25,D,D
+8,2026-10-23,2026-10-29,Complete,Bajrangi Bryan-jan,88.0,Kobbie Khushi Kobbie Gum,96.0,8.0,D,D
+8,2026-10-23,2026-10-29,Complete,Hachi CF,78.75,Haa (th mein) lund FC,111.75,33.0,L,W
+8,2026-10-23,2026-10-29,Complete,Calafiori Burrito,111.0,John Konstantinos,108.0,3.0,D,D
+8,2026-10-23,2026-10-29,Complete,Seskoffender FC,90.0,DoofenshWirtz Evil Inc.,97.25,7.25,D,D
+9,2026-10-30,2026-11-05,Complete,Haa (th mein) lund FC,120.25,Bajrangi Bryan-jan,89.5,30.75,W,L
+9,2026-10-30,2026-11-05,Complete,John Konstantinos,128.25,Kobbie Khushi Kobbie Gum,70.25,58.0,W,L
+9,2026-10-30,2026-11-05,Complete,DoofenshWirtz Evil Inc.,90.5,Hachi CF,115.25,24.75,L,W
+9,2026-10-30,2026-11-05,Complete,Seskoffender FC,135.75,Calafiori Burrito,121.0,14.75,W,L
+10,2026-11-06,2026-11-19,Complete,Bajrangi Bryan-jan,122.5,John Konstantinos,122.25,0.25,D,D
+10,2026-11-06,2026-11-19,Complete,Haa (th mein) lund FC,113.25,DoofenshWirtz Evil Inc.,130.0,16.75,L,W
+10,2026-11-06,2026-11-19,Complete,Kobbie Khushi Kobbie Gum,123.25,Seskoffender FC,127.75,4.5,D,D
+10,2026-11-06,2026-11-19,Complete,Hachi CF,143.5,Calafiori Burrito,147.75,4.25,D,D
+11,2026-11-20,2026-11-26,Complete,DoofenshWirtz Evil Inc.,86.5,Bajrangi Bryan-jan,132.5,46.0,L,W
+11,2026-11-20,2026-11-26,Complete,Seskoffender FC,103.0,John Konstantinos,136.25,33.25,L,W
+11,2026-11-20,2026-11-26,Complete,Calafiori Burrito,161.75,Haa (th mein) lund FC,75.0,86.75,W,L
+11,2026-11-20,2026-11-26,Complete,Hachi CF,93.0,Kobbie Khushi Kobbie Gum,88.0,5.0,D,D
+12,2026-11-27,2026-11-30,Complete,Bajrangi Bryan-jan,88.0,Seskoffender FC,83.75,4.25,D,D
+12,2026-11-27,2026-11-30,Complete,DoofenshWirtz Evil Inc.,126.0,Calafiori Burrito,140.25,14.25,L,W
+12,2026-11-27,2026-11-30,Complete,John Konstantinos,115.0,Hachi CF,129.0,14.0,L,W
+12,2026-11-27,2026-11-30,Complete,Haa (th mein) lund FC,111.5,Kobbie Khushi Kobbie Gum,111.0,0.5,D,D
+13,2026-12-01,2026-12-03,Complete,Calafiori Burrito,104.25,Bajrangi Bryan-jan,112.25,8.0,D,D
+13,2026-12-01,2026-12-03,Complete,Hachi CF,97.75,Seskoffender FC,113.0,15.25,L,W
+13,2026-12-01,2026-12-03,Complete,Kobbie Khushi Kobbie Gum,143.25,DoofenshWirtz Evil Inc.,113.5,29.75,W,L
+13,2026-12-01,2026-12-03,Complete,Haa (th mein) lund FC,88.5,John Konstantinos,133.75,45.25,L,W
+14,2026-12-04,2026-12-10,Complete,Bajrangi Bryan-jan,93.75,Hachi CF,156.25,62.5,L,W
+14,2026-12-04,2026-12-10,Complete,Calafiori Burrito,100.5,Kobbie Khushi Kobbie Gum,83.5,17.0,W,L
+14,2026-12-04,2026-12-10,Complete,Seskoffender FC,149.0,Haa (th mein) lund FC,128.0,21.0,W,L
+14,2026-12-04,2026-12-10,Complete,DoofenshWirtz Evil Inc.,114.75,John Konstantinos,142.5,27.75,L,W
+15,2026-12-11,2026-12-17,Complete,Kobbie Khushi Kobbie Gum,147.0,Bajrangi Bryan-jan,138.75,8.25,D,D
+15,2026-12-11,2026-12-17,Complete,Haa (th mein) lund FC,135.5,Hachi CF,128.25,7.25,D,D
+15,2026-12-11,2026-12-17,Complete,John Konstantinos,133.5,Calafiori Burrito,120.75,12.75,W,L
+15,2026-12-11,2026-12-17,Complete,DoofenshWirtz Evil Inc.,164.5,Seskoffender FC,124.75,39.75,W,L
+16,2026-12-18,2026-12-24,Current,Bajrangi Bryan-jan,61.75,Haa (th mein) lund FC,81.75,,,
+16,2026-12-18,2026-12-24,Current,Kobbie Khushi Kobbie Gum,97.25,John Konstantinos,126.25,,,
+16,2026-12-18,2026-12-24,Current,Hachi CF,32.25,DoofenshWirtz Evil Inc.,94.75,,,
+16,2026-12-18,2026-12-24,Current,Calafiori Burrito,134.5,Seskoffender FC,45.5,,,
+17,2026-12-25,2026-12-28,Future,John Konstantinos,0.0,Bajrangi Bryan-jan,0.0,,,
+17,2026-12-25,2026-12-28,Future,DoofenshWirtz Evil Inc.,0.0,Haa (th mein) lund FC,0.0,,,
+17,2026-12-25,2026-12-28,Future,Seskoffender FC,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+17,2026-12-25,2026-12-28,Future,Calafiori Burrito,0.0,Hachi CF,0.0,,,
+18,2026-12-29,2026-12-31,Future,Bajrangi Bryan-jan,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+18,2026-12-29,2026-12-31,Future,John Konstantinos,0.0,Seskoffender FC,0.0,,,
+18,2026-12-29,2026-12-31,Future,Haa (th mein) lund FC,0.0,Calafiori Burrito,0.0,,,
+18,2026-12-29,2026-12-31,Future,Kobbie Khushi Kobbie Gum,0.0,Hachi CF,0.0,,,
+19,2027-01-01,2027-01-04,Future,Seskoffender FC,0.0,Bajrangi Bryan-jan,0.0,,,
+19,2027-01-01,2027-01-04,Future,Calafiori Burrito,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+19,2027-01-01,2027-01-04,Future,Hachi CF,0.0,John Konstantinos,0.0,,,
+19,2027-01-01,2027-01-04,Future,Kobbie Khushi Kobbie Gum,0.0,Haa (th mein) lund FC,0.0,,,
+20,2027-01-05,2027-01-14,Future,Bajrangi Bryan-jan,0.0,Calafiori Burrito,0.0,,,
+20,2027-01-05,2027-01-14,Future,Seskoffender FC,0.0,Hachi CF,0.0,,,
+20,2027-01-05,2027-01-14,Future,DoofenshWirtz Evil Inc.,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+20,2027-01-05,2027-01-14,Future,John Konstantinos,0.0,Haa (th mein) lund FC,0.0,,,
+21,2027-01-15,2027-01-21,Future,Hachi CF,0.0,Bajrangi Bryan-jan,0.0,,,
+21,2027-01-15,2027-01-21,Future,Kobbie Khushi Kobbie Gum,0.0,Calafiori Burrito,0.0,,,
+21,2027-01-15,2027-01-21,Future,Haa (th mein) lund FC,0.0,Seskoffender FC,0.0,,,
+21,2027-01-15,2027-01-21,Future,John Konstantinos,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+22,2027-01-22,2027-01-28,Future,Bajrangi Bryan-jan,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+22,2027-01-22,2027-01-28,Future,Hachi CF,0.0,Haa (th mein) lund FC,0.0,,,
+22,2027-01-22,2027-01-28,Future,Calafiori Burrito,0.0,John Konstantinos,0.0,,,
+22,2027-01-22,2027-01-28,Future,Seskoffender FC,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+23,2027-01-29,2027-02-04,Future,Haa (th mein) lund FC,0.0,Bajrangi Bryan-jan,0.0,,,
+23,2027-01-29,2027-02-04,Future,John Konstantinos,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+23,2027-01-29,2027-02-04,Future,DoofenshWirtz Evil Inc.,0.0,Hachi CF,0.0,,,
+23,2027-01-29,2027-02-04,Future,Seskoffender FC,0.0,Calafiori Burrito,0.0,,,
+24,2027-02-05,2027-02-08,Future,Bajrangi Bryan-jan,0.0,John Konstantinos,0.0,,,
+24,2027-02-05,2027-02-08,Future,Haa (th mein) lund FC,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+24,2027-02-05,2027-02-08,Future,Kobbie Khushi Kobbie Gum,0.0,Seskoffender FC,0.0,,,
+24,2027-02-05,2027-02-08,Future,Hachi CF,0.0,Calafiori Burrito,0.0,,,
+25,2027-02-09,2027-02-18,Future,DoofenshWirtz Evil Inc.,0.0,Bajrangi Bryan-jan,0.0,,,
+25,2027-02-09,2027-02-18,Future,Seskoffender FC,0.0,John Konstantinos,0.0,,,
+25,2027-02-09,2027-02-18,Future,Calafiori Burrito,0.0,Haa (th mein) lund FC,0.0,,,
+25,2027-02-09,2027-02-18,Future,Hachi CF,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+26,2027-02-19,2027-02-25,Future,Bajrangi Bryan-jan,0.0,Seskoffender FC,0.0,,,
+26,2027-02-19,2027-02-25,Future,DoofenshWirtz Evil Inc.,0.0,Calafiori Burrito,0.0,,,
+26,2027-02-19,2027-02-25,Future,John Konstantinos,0.0,Hachi CF,0.0,,,
+26,2027-02-19,2027-02-25,Future,Haa (th mein) lund FC,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+27,2027-02-26,2027-03-01,Future,Calafiori Burrito,0.0,Bajrangi Bryan-jan,0.0,,,
+27,2027-02-26,2027-03-01,Future,Hachi CF,0.0,Seskoffender FC,0.0,,,
+27,2027-02-26,2027-03-01,Future,Kobbie Khushi Kobbie Gum,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+27,2027-02-26,2027-03-01,Future,Haa (th mein) lund FC,0.0,John Konstantinos,0.0,,,
+28,2027-03-02,2027-03-11,Future,Bajrangi Bryan-jan,0.0,Hachi CF,0.0,,,
+28,2027-03-02,2027-03-11,Future,Calafiori Burrito,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+28,2027-03-02,2027-03-11,Future,Seskoffender FC,0.0,Haa (th mein) lund FC,0.0,,,
+28,2027-03-02,2027-03-11,Future,DoofenshWirtz Evil Inc.,0.0,John Konstantinos,0.0,,,
+29,2027-03-12,2027-03-18,Future,Kobbie Khushi Kobbie Gum,0.0,Bajrangi Bryan-jan,0.0,,,
+29,2027-03-12,2027-03-18,Future,Haa (th mein) lund FC,0.0,Hachi CF,0.0,,,
+29,2027-03-12,2027-03-18,Future,John Konstantinos,0.0,Calafiori Burrito,0.0,,,
+29,2027-03-12,2027-03-18,Future,DoofenshWirtz Evil Inc.,0.0,Seskoffender FC,0.0,,,
+30,2027-03-19,2027-04-08,Future,Bajrangi Bryan-jan,0.0,Haa (th mein) lund FC,0.0,,,
+30,2027-03-19,2027-04-08,Future,Kobbie Khushi Kobbie Gum,0.0,John Konstantinos,0.0,,,
+30,2027-03-19,2027-04-08,Future,Hachi CF,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+30,2027-03-19,2027-04-08,Future,Calafiori Burrito,0.0,Seskoffender FC,0.0,,,
+31,2027-04-09,2027-04-15,Future,John Konstantinos,0.0,Bajrangi Bryan-jan,0.0,,,
+31,2027-04-09,2027-04-15,Future,DoofenshWirtz Evil Inc.,0.0,Haa (th mein) lund FC,0.0,,,
+31,2027-04-09,2027-04-15,Future,Seskoffender FC,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+31,2027-04-09,2027-04-15,Future,Calafiori Burrito,0.0,Hachi CF,0.0,,,
+32,2027-04-16,2027-04-22,Future,Bajrangi Bryan-jan,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+32,2027-04-16,2027-04-22,Future,John Konstantinos,0.0,Seskoffender FC,0.0,,,
+32,2027-04-16,2027-04-22,Future,Haa (th mein) lund FC,0.0,Calafiori Burrito,0.0,,,
+32,2027-04-16,2027-04-22,Future,Kobbie Khushi Kobbie Gum,0.0,Hachi CF,0.0,,,
+33,2027-04-23,2027-04-29,Future,Seskoffender FC,0.0,Bajrangi Bryan-jan,0.0,,,
+33,2027-04-23,2027-04-29,Future,Calafiori Burrito,0.0,DoofenshWirtz Evil Inc.,0.0,,,
+33,2027-04-23,2027-04-29,Future,Hachi CF,0.0,John Konstantinos,0.0,,,
+33,2027-04-23,2027-04-29,Future,Kobbie Khushi Kobbie Gum,0.0,Haa (th mein) lund FC,0.0,,,
+34,2027-04-30,2027-05-06,Future,Bajrangi Bryan-jan,0.0,Calafiori Burrito,0.0,,,
+34,2027-04-30,2027-05-06,Future,Seskoffender FC,0.0,Hachi CF,0.0,,,
+34,2027-04-30,2027-05-06,Future,DoofenshWirtz Evil Inc.,0.0,Kobbie Khushi Kobbie Gum,0.0,,,
+34,2027-04-30,2027-05-06,Future,John Konstantinos,0.0,Haa (th mein) lund FC,0.0,,,
+35,2027-05-07,2027-05-13,Future,Hachi CF,0.0,Bajrangi Bryan-jan,0.0,,,
+35,2027-05-07,2027-05-13,Future,Kobbie Khushi Kobbie Gum,0.0,Calafiori Burrito,0.0,,,
+35,2027-05-07,2027-05-13,Future,Haa (th mein) lund FC,0.0,Seskoffender FC,0.0,,,
+35,2027-05-07,2027-05-13,Future,John Konstantinos,0.0,DoofenshWirtz Evil Inc.,0.0,,,
