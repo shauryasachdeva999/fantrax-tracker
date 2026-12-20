@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fantrax League Table</title>
+<style>
+  :root { --bg:#ffffff; --fg:#1a1a1a; --muted:#666; --line:#e2e2e2; --head:#f3f3f3;
+          --win:#d9f2df; --draw:#fff3cc; --loss:#fbdcdc; --accent:#0b6b3a; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111; --fg:#eee; --muted:#999; --line:#2c2c2c; --head:#1d1d1d;
+            --win:#173d25; --draw:#463c12; --loss:#4a1f1f; --accent:#5fd08d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:16px; background:var(--bg); color:var(--fg);
+         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size:1.25rem; margin:0 0 4px; }
+  h2 { font-size:1.05rem; margin:24px 0 8px; color:var(--accent); }
+  p.note { color:var(--muted); font-size:.85rem; margin:0 0 8px; }
+  .wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:.9rem; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right;
+           white-space:nowrap; }
+  th { background:var(--head); position:sticky; top:0; }
+  th:nth-child(2), td:nth-child(2) { text-align:left; }
+  td.team { text-align:left; }
+  .W { background:var(--win); } .D { background:var(--draw); } .L { background:var(--loss); }
+  select { font-size:1rem; padding:6px; margin:4px 0 10px; }
+  #err { color:#c0392b; }
+</style>
+</head>
+<body>
+<h1>Fantrax League Table</h1>
+<p class="note">Win = lead by more than 10. Within 10 = draw. Includes the live gameweek so far.</p>
+<p id="err"></p>
+
+<h2>League table</h2>
+<div class="wrap"><table id="standings"></table></div>
+
+<h2>Matchups</h2>
+<label for="gw">Gameweek: </label><select id="gw"></select>
+<div class="wrap"><table id="matches"></table></div>
+
+<script>
+const BASE = "https://raw.githubusercontent.com/shauryasachdeva999/fantrax-tracker/main/";
+
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i+1] === '"') { cur += '"'; i++; }
+      else if (c === '"') q = false;
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n") { row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if (c !== "\r") cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.length > 1);
+}
+
+async function load(file) {
+  const res = await fetch(BASE + file + "?t=" + Date.now(), { cache: "no-store" });
+  if (!res.ok) throw new Error(file + " could not be loaded (" + res.status + ")");
+  return parseCSV(await res.text());
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function renderStandings(rows) {
+  const t = document.getElementById("standings");
+  t.replaceChildren();
+  const head = document.createElement("tr");
+  rows[0].forEach(h => head.appendChild(el("th", h)));
+  t.appendChild(head);
+  rows.slice(1).forEach(r => {
+    const tr = document.createElement("tr");
+    r.forEach((v, i) => tr.appendChild(el("td", v, i === 1 ? "team" : "")));
+    t.appendChild(tr);
+  });
+}
+
+function renderMatches(rows, gw) {
+  const t = document.getElementById("matches");
+  t.replaceChildren();
+  const head = document.createElement("tr");
+  ["Away", "", "", "Home", "Margin"].forEach(h => head.appendChild(el("th", h)));
+  t.appendChild(head);
+  rows.slice(1).filter(r => r[0] === gw).forEach(r => {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", r[4], "team " + r[9]));
+    tr.appendChild(el("td", r[5], r[9]));
+    tr.appendChild(el("td", r[7], r[10]));
+    tr.appendChild(el("td", r[6], "team " + r[10]));
+    tr.appendChild(el("td", r[8]));
+    t.appendChild(tr);
+  });
+}
+
+async function main() {
+  try {
+    const [standings, matches] = await Promise.all(
+      [load("custom_standings.csv"), load("weekly_scores.csv")]);
+    renderStandings(standings);
+
+    const gws = [...new Set(matches.slice(1).map(r => r[0]))];
+    const status = {};
+    matches.slice(1).forEach(r => status[r[0]] = r[3]);
+    const sel = document.getElementById("gw");
+    gws.forEach(g => {
+      const o = document.createElement("option");
+      o.value = g;
+      o.textContent = "GW " + g + (status[g] === "Live" ? " (live)" :
+                                    status[g] === "Future" ? " (upcoming)" : "");
+      sel.appendChild(o);
+    });
+    const live = gws.find(g => status[g] === "Live");
+    sel.value = live || gws.filter(g => status[g] === "Complete").pop() || gws[0];
+    sel.onchange = () => renderMatches(matches, sel.value);
+    renderMatches(matches, sel.value);
+  } catch (e) {
+    document.getElementById("err").textContent = "Could not load data: " + e.message;
+  }
+}
+main();
+</script>
+</body>
+</html>
