@@ -134,7 +134,7 @@ def write_scores_and_table():
                 w.writerow([num, p.start, p.end, status, away, a,
                             home, h, margin, res_a, res_h])
 
-    ranked = sorted(stats.items(), key=lambda kv: (-kv[1]["Pts"], -kv[1]["PF"]))
+    ranked = sorted(stats.items(), key=lambda kv: (-kv[1]["Pts"], -kv[1]["PA"], -kv[1]["PF"]))
     with open("custom_standings.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["Rank", "Team", "P", "W", "D", "L", "Pts",
