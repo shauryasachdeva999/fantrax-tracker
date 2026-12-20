@@ -19,6 +19,9 @@ COOKIE_FILE = "fantraxloggedin.cookie"
 REGULAR_SEASON_LAST_GW = 35   # gameweeks 36-38 are playoffs and are ignored
 WIN_MARGIN = 10               # a team wins only if it leads by MORE than this
 WIN_PTS, DRAW_PTS, LOSS_PTS = 3, 1, 0
+COUNT_CURRENT_GAMEWEEK = True # True = the gameweek in progress is included
+                              # in the table using its scores so far
+                              # (False = only finished gameweeks count)
 # -----------------------------------------------------------------------
 
 old_request = api.request
@@ -109,13 +112,15 @@ def write_scores_and_table():
             p = periods[num]
             if p.playoffs or num > REGULAR_SEASON_LAST_GW:
                 continue
-            done = p.end < today
-            status = "Complete" if done else ("Future" if p.start > today else "Current")
+            finished = p.end < today
+            started = p.start <= today
+            status = "Complete" if finished else ("Live" if started else "Future")
+            done = finished or (started and COUNT_CURRENT_GAMEWEEK)
             for m in p.matchups:
                 away, home = tname(m.away), tname(m.home)
                 a, h = m.away_score, m.home_score
                 margin = res_a = res_h = ""
-                if done:
+                if done and (finished or a or h):
                     margin = round(abs(a - h), 2)
                     res_a, res_h = result(a, h)
                     for team, res, pf, pa in ((away, res_a, a, h),
