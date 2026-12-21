@@ -3,46 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fantrax League Table</title>
+<title>Fantrax League Hub</title>
 <style>
   :root { --bg:#ffffff; --fg:#1a1a1a; --muted:#666; --line:#e2e2e2; --head:#f3f3f3;
-          --win:#d9f2df; --draw:#fff3cc; --loss:#fbdcdc; --accent:#0b6b3a; }
+          --win:#d9f2df; --draw:#fff3cc; --loss:#fbdcdc; --accent:#0b6b3a; --bad:#b3261e; }
   @media (prefers-color-scheme: dark) {
     :root { --bg:#111; --fg:#eee; --muted:#999; --line:#2c2c2c; --head:#1d1d1d;
-            --win:#173d25; --draw:#463c12; --loss:#4a1f1f; --accent:#5fd08d; }
+            --win:#173d25; --draw:#463c12; --loss:#4a1f1f; --accent:#5fd08d; --bad:#ff8a80; }
   }
   * { box-sizing: border-box; }
   body { margin:0; padding:16px; background:var(--bg); color:var(--fg);
          font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  h1 { font-size:1.25rem; margin:0 0 4px; }
-  h2 { font-size:1.05rem; margin:24px 0 8px; color:var(--accent); }
-  p.note { color:var(--muted); font-size:.85rem; margin:0 0 8px; }
+  h1 { font-size:1.25rem; margin:0 0 8px; }
+  h2 { font-size:1.05rem; margin:20px 0 6px; color:var(--accent); }
+  p.note { color:var(--muted); font-size:.85rem; margin:0 0 8px; line-height:1.4; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:4px 0 10px; margin-bottom:6px;
+        border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); z-index:5; }
+  nav a { padding:7px 12px; border-radius:999px; border:1px solid var(--line); color:var(--fg);
+          text-decoration:none; font-size:.9rem; white-space:nowrap; }
+  nav a.on { background:var(--accent); color:var(--bg); border-color:var(--accent); font-weight:600; }
   .wrap { overflow-x:auto; }
   table { border-collapse:collapse; width:100%; font-size:.9rem; }
-  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right;
-           white-space:nowrap; }
-  th { background:var(--head); position:sticky; top:0; }
-  th:nth-child(2), td:nth-child(2) { text-align:left; }
-  td.team { text-align:left; }
+  th, td { padding:7px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; }
+  th { background:var(--head); }
+  td.team, th.team { text-align:left; }
   .W { background:var(--win); } .D { background:var(--draw); } .L { background:var(--loss); }
+  .pos { color:var(--accent); font-weight:600; } .neg { color:var(--bad); font-weight:600; }
   select { font-size:1rem; padding:6px; margin:4px 0 10px; }
-  #err { color:#c0392b; }
+  .chip { display:inline-block; width:22px; height:22px; line-height:22px; text-align:center;
+          border-radius:4px; font-size:.75rem; font-weight:600; margin-right:3px; }
+  .small { font-size:.7rem; color:var(--muted); display:block; }
+  #err { color:var(--bad); }
+  svg text { fill:var(--muted); font-size:11px; }
+  .axis { stroke:var(--line); stroke-width:1; }
+  .lineTeam { fill:none; stroke:var(--accent); stroke-width:2.5; }
+  .lineAvg { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:5 4; }
+  .dot { fill:var(--accent); }
 </style>
 </head>
 <body>
-<h1>Fantrax League Table</h1>
-<p class="note">Win = lead by more than 10. Within 10 = draw. Includes the live gameweek so far.</p>
+<h1>Fantrax League Hub</h1>
+<nav id="tabs">
+  <a href="#home" data-t="home">League</a>
+  <a href="#luck" data-t="luck">Luck</a>
+  <a href="#h2h" data-t="h2h">Head-to-Head</a>
+  <a href="#form" data-t="form">Form</a>
+  <a href="#schedule" data-t="schedule">Schedule</a>
+</nav>
 <p id="err"></p>
 
-<h2>League table</h2>
-<div class="wrap"><table id="standings"></table></div>
+<section id="home">
+  <p class="note">Win = lead by more than 10. Within 10 = draw. Includes the live gameweek so far.</p>
+  <h2>League table</h2>
+  <div class="wrap"><table id="standings"></table></div>
+  <h2>Matchups</h2>
+  <label for="gw">Gameweek: </label><select id="gw"></select>
+  <div class="wrap"><table id="matches"></table></div>
+</section>
 
-<h2>Matchups</h2>
-<label for="gw">Gameweek: </label><select id="gw"></select>
-<div class="wrap"><table id="matches"></table></div>
+<section id="luck" hidden>
+  <h2>Luck table</h2>
+  <p class="note">Every gameweek, each team is compared with all 7 others using your win/draw rule.
+  "Expected pts" is what a team would earn on average against any opponent. "Luck" is actual points minus
+  expected points: positive means the schedule has been kind, negative means unlucky.
+  Finished gameweeks only.</p>
+  <div class="wrap"><table id="luckT"></table></div>
+</section>
+
+<section id="h2h" hidden>
+  <h2>Head-to-head</h2>
+  <p class="note">Each cell is the row team's record (W-D-L) against the column team, finished gameweeks only.
+  The small number is how many meetings are still to come.</p>
+  <div class="wrap"><table id="h2hT"></table></div>
+</section>
+
+<section id="form" hidden>
+  <h2>Form</h2>
+  <p class="note">Last 5 finished gameweeks, oldest to newest. Trend is the last-5 average minus the season average.</p>
+  <div class="wrap"><table id="formT"></table></div>
+  <h2>Score trend</h2>
+  <label for="teamSel">Team: </label><select id="teamSel"></select>
+  <p class="note">Solid line: the team's score each gameweek. Dashed line: league average.</p>
+  <div class="wrap"><svg id="chart" viewBox="0 0 640 240" width="100%" role="img"></svg></div>
+</section>
+
+<section id="schedule" hidden>
+  <h2>Strength of remaining schedule</h2>
+  <p class="note">Opponent strength = that opponent's average score so far. Each team's number is the average
+  strength of the opponents still to face (including the live gameweek). Higher = harder run-in.</p>
+  <div class="wrap"><table id="schedT"></table></div>
+</section>
 
 <script>
 const BASE = "https://raw.githubusercontent.com/shauryasachdeva999/fantrax-tracker/main/";
+const WIN_MARGIN = 10;                 // keep in sync with fetch_fantrax.py
+const PTS = { W: 3, D: 1, L: 0 };
 
 function parseCSV(text) {
   const rows = []; let row = [], cur = "", q = false;
@@ -60,25 +115,40 @@ function parseCSV(text) {
   if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.length > 1);
 }
-
 async function load(file) {
   const res = await fetch(BASE + file + "?t=" + Date.now(), { cache: "no-store" });
   if (!res.ok) throw new Error(file + " could not be loaded (" + res.status + ")");
   return parseCSV(await res.text());
 }
-
 function el(tag, text, cls) {
   const e = document.createElement(tag);
-  e.textContent = text;
+  if (text !== undefined && text !== null) e.textContent = text;
   if (cls) e.className = cls;
   return e;
 }
+function outcome(diff) { return diff > WIN_MARGIN ? "W" : diff < -WIN_MARGIN ? "L" : "D"; }
+function mean(a) { return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; }
+function fix(n, d) { return Number(n).toFixed(d === undefined ? 1 : d); }
+function signed(n) { return (n > 0 ? "+" : "") + fix(n); }
+function table(id, headers, teamCols) {
+  const t = document.getElementById(id);
+  t.replaceChildren();
+  const tr = document.createElement("tr");
+  headers.forEach((h, i) => tr.appendChild(el("th", h, (teamCols || []).includes(i) ? "team" : "")));
+  t.appendChild(tr);
+  return t;
+}
+function empty(id, msg) {
+  const t = document.getElementById(id); t.replaceChildren();
+  const tr = document.createElement("tr"); tr.appendChild(el("td", msg, "team")); t.appendChild(tr);
+}
 
+/* ---------- Home ---------- */
 function renderStandings(rows) {
   const t = document.getElementById("standings");
   t.replaceChildren();
   const head = document.createElement("tr");
-  rows[0].forEach(h => head.appendChild(el("th", h)));
+  rows[0].forEach((h, i) => head.appendChild(el("th", h, i === 1 ? "team" : "")));
   t.appendChild(head);
   rows.slice(1).forEach(r => {
     const tr = document.createElement("tr");
@@ -86,13 +156,8 @@ function renderStandings(rows) {
     t.appendChild(tr);
   });
 }
-
 function renderMatches(rows, gw) {
-  const t = document.getElementById("matches");
-  t.replaceChildren();
-  const head = document.createElement("tr");
-  ["Away", "", "", "Home", "Margin"].forEach(h => head.appendChild(el("th", h)));
-  t.appendChild(head);
+  const t = table("matches", ["Away", "", "", "Home", "Margin"], [0, 3]);
   rows.slice(1).filter(r => r[0] === gw).forEach(r => {
     const tr = document.createElement("tr");
     tr.appendChild(el("td", r[4], "team " + r[9]));
@@ -103,6 +168,211 @@ function renderMatches(rows, gw) {
     t.appendChild(tr);
   });
 }
+
+/* ---------- Data helpers ---------- */
+function toGames(rows) {
+  return rows.slice(1).map(r => ({
+    gw: parseInt(r[0], 10), status: r[3], away: r[4], home: r[6],
+    a: parseFloat(r[5]) || 0, h: parseFloat(r[7]) || 0
+  }));
+}
+// One record per team per finished game, from that team's point of view
+function perspectives(games) {
+  const out = [];
+  games.filter(g => g.status === "Complete").forEach(g => {
+    out.push({ gw: g.gw, team: g.away, opp: g.home, pf: g.a, pa: g.h });
+    out.push({ gw: g.gw, team: g.home, opp: g.away, pf: g.h, pa: g.a });
+  });
+  return out;
+}
+function rankTeams(S, teams) {      // points, then points against, then points for (your rules)
+  const order = teams.slice().sort((x, y) =>
+    S[y].act - S[x].act || S[y].pa - S[x].pa || S[y].pf - S[x].pf);
+  const r = {}; order.forEach((t, i) => r[t] = i + 1); return r;
+}
+
+/* ---------- Luck ---------- */
+function renderLuck(games, teams) {
+  const P = perspectives(games);
+  if (!P.length) return empty("luckT", "No finished gameweeks yet.");
+  const S = {}; teams.forEach(t => S[t] = { w: 0, d: 0, l: 0, exp: 0, act: 0, pf: 0, pa: 0 });
+  P.forEach(p => { const s = S[p.team]; s.pf += p.pf; s.pa += p.pa; s.act += PTS[outcome(p.pf - p.pa)]; });
+  const byGw = {};
+  P.forEach(p => { if (!byGw[p.gw]) byGw[p.gw] = {}; byGw[p.gw][p.team] = p.pf; });
+  Object.values(byGw).forEach(sc => {
+    const names = Object.keys(sc);
+    names.forEach(t => names.forEach(u => {
+      if (t === u) return;
+      const o = outcome(sc[t] - sc[u]);
+      S[t][o.toLowerCase()]++;
+      S[t].exp += PTS[o] / (names.length - 1);
+    }));
+  });
+  const actRank = rankTeams(S, teams);
+  const order = teams.slice().sort((x, y) => S[y].exp - S[x].exp);
+  const t = table("luckT", ["Strength rank", "Team", "All-play W-D-L", "Expected pts", "Actual pts", "Luck", "Table rank"], [1]);
+  order.forEach((team, i) => {
+    const s = S[team], luck = s.act - s.exp;
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", i + 1));
+    tr.appendChild(el("td", team, "team"));
+    tr.appendChild(el("td", s.w + "-" + s.d + "-" + s.l));
+    tr.appendChild(el("td", fix(s.exp)));
+    tr.appendChild(el("td", s.act));
+    tr.appendChild(el("td", signed(luck), luck > 0.5 ? "pos" : luck < -0.5 ? "neg" : ""));
+    tr.appendChild(el("td", actRank[team]));
+    t.appendChild(tr);
+  });
+}
+
+/* ---------- Head-to-head ---------- */
+function renderH2H(games, teams, order) {
+  const rec = {}, left = {};
+  teams.forEach(a => { rec[a] = {}; left[a] = {}; teams.forEach(b => { rec[a][b] = { W: 0, D: 0, L: 0 }; left[a][b] = 0; }); });
+  games.forEach(g => {
+    if (g.status === "Complete") {
+      rec[g.away][g.home][outcome(g.a - g.h)]++;
+      rec[g.home][g.away][outcome(g.h - g.a)]++;
+    } else {
+      left[g.away][g.home]++; left[g.home][g.away]++;
+    }
+  });
+  const heads = ["Team"].concat(order.map((_, i) => String(i + 1)));
+  const t = table("h2hT", heads, [0]);
+  order.forEach((a, i) => {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", (i + 1) + ". " + a, "team"));
+    order.forEach(b => {
+      if (a === b) { tr.appendChild(el("td", "-")); return; }
+      const r = rec[a][b];
+      const cls = r.W > r.L ? "W" : r.L > r.W ? "L" : (r.W + r.D + r.L ? "D" : "");
+      const td = el("td", r.W + "-" + r.D + "-" + r.L, cls);
+      td.appendChild(el("span", left[a][b] + " left", "small"));
+      tr.appendChild(td);
+    });
+    t.appendChild(tr);
+  });
+}
+
+/* ---------- Form & trends ---------- */
+let FORM = null;
+function renderForm(games, teams) {
+  const P = perspectives(games);
+  if (!P.length) { empty("formT", "No finished gameweeks yet."); return; }
+  const by = {}; teams.forEach(t => by[t] = []);
+  P.forEach(p => by[p.team].push(p));
+  teams.forEach(t => by[t].sort((x, y) => x.gw - y.gw));
+  const league = {};
+  P.forEach(p => { (league[p.gw] = league[p.gw] || []).push(p.pf); });
+  FORM = { by, leagueAvg: Object.keys(league).map(Number).sort((a, b) => a - b).map(g => ({ gw: g, v: mean(league[g]) })) };
+
+  const info = teams.map(t => {
+    const rows = by[t], last = rows.slice(-5);
+    const res = last.map(p => outcome(p.pf - p.pa));
+    let streak = 0, kind = res[res.length - 1];
+    for (let i = res.length - 1; i >= 0 && res[i] === kind; i--) streak++;
+    const sAvg = mean(rows.map(p => p.pf)), lAvg = mean(last.map(p => p.pf));
+    return { t, res, sAvg, lAvg, trend: lAvg - sAvg, streak: kind ? kind + streak : "" };
+  }).sort((x, y) => y.lAvg - x.lAvg);
+
+  const tb = table("formT", ["Team", "Last 5", "Streak", "Last-5 avg", "Season avg", "Trend"], [0]);
+  info.forEach(f => {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", f.t, "team"));
+    const td = document.createElement("td");
+    f.res.forEach(r => td.appendChild(el("span", r, "chip " + r)));
+    tr.appendChild(td);
+    tr.appendChild(el("td", f.streak));
+    tr.appendChild(el("td", fix(f.lAvg)));
+    tr.appendChild(el("td", fix(f.sAvg)));
+    tr.appendChild(el("td", signed(f.trend), f.trend > 1 ? "pos" : f.trend < -1 ? "neg" : ""));
+    tb.appendChild(tr);
+  });
+
+  const sel = document.getElementById("teamSel");
+  sel.replaceChildren();
+  teams.slice().sort().forEach(t => { const o = el("option", t); o.value = t; sel.appendChild(o); });
+  sel.onchange = () => drawChart(sel.value);
+  drawChart(sel.value);
+}
+function drawChart(team) {
+  const svg = document.getElementById("chart");
+  svg.replaceChildren();
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, text) => {
+    const e = document.createElementNS(NS, tag);
+    Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k]));
+    if (text !== undefined) e.textContent = text;
+    svg.appendChild(e); return e;
+  };
+  const mine = FORM.by[team].map(p => ({ gw: p.gw, v: p.pf }));
+  const avg = FORM.leagueAvg;
+  if (!mine.length) return;
+  const L = 44, R = 12, T = 12, B = 28, W = 640, H = 240;
+  const gws = avg.map(p => p.gw);
+  const gMin = Math.min.apply(null, gws), gMax = Math.max.apply(null, gws);
+  const vals = mine.map(p => p.v).concat(avg.map(p => p.v));
+  let vMin = Math.floor(Math.min.apply(null, vals) / 10) * 10, vMax = Math.ceil(Math.max.apply(null, vals) / 10) * 10;
+  if (vMax === vMin) vMax = vMin + 10;
+  const x = g => L + (gMax === gMin ? (W - L - R) / 2 : (g - gMin) / (gMax - gMin) * (W - L - R));
+  const y = v => T + (vMax - v) / (vMax - vMin) * (H - T - B);
+  for (let i = 0; i <= 4; i++) {
+    const v = vMin + (vMax - vMin) * i / 4;
+    mk("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), class: "axis" });
+    mk("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end" }, Math.round(v));
+  }
+  gws.forEach(g => { if ((g - gMin) % Math.max(1, Math.ceil(gws.length / 10)) === 0)
+    mk("text", { x: x(g), y: H - 8, "text-anchor": "middle" }, g); });
+  const pts = a => a.map(p => x(p.gw) + "," + y(p.v)).join(" ");
+  mk("polyline", { points: pts(avg), class: "lineAvg" });
+  mk("polyline", { points: pts(mine), class: "lineTeam" });
+  mine.forEach(p => {
+    const c = mk("circle", { cx: x(p.gw), cy: y(p.v), r: 3.5, class: "dot" });
+    c.appendChild(Object.assign(document.createElementNS(NS, "title"), { textContent: "GW " + p.gw + ": " + fix(p.v, 2) }));
+  });
+}
+
+/* ---------- Strength of remaining schedule ---------- */
+function renderSchedule(games, teams) {
+  const P = perspectives(games);
+  if (!P.length) return empty("schedT", "No finished gameweeks yet.");
+  const strength = {};
+  teams.forEach(t => strength[t] = mean(P.filter(p => p.team === t).map(p => p.pf)));
+  const leagueAvg = mean(teams.map(t => strength[t]));
+  const left = {}; teams.forEach(t => left[t] = []);
+  games.filter(g => g.status !== "Complete").forEach(g => {
+    left[g.away].push({ gw: g.gw, opp: g.home });
+    left[g.home].push({ gw: g.gw, opp: g.away });
+  });
+  const info = teams.map(t => {
+    const l = left[t].sort((a, b) => a.gw - b.gw);
+    const s = mean(l.map(x => strength[x.opp]));
+    return { t, n: l.length, s, next: l.slice(0, 3).map(x => "GW" + x.gw + " " + x.opp).join(", ") };
+  }).sort((a, b) => b.s - a.s);
+  const tb = table("schedT", ["Rank", "Team", "Games left", "Avg opp. strength", "vs league avg", "Next 3 opponents"], [1, 5]);
+  info.forEach((f, i) => {
+    const diff = f.s - leagueAvg;
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", i + 1));
+    tr.appendChild(el("td", f.t, "team"));
+    tr.appendChild(el("td", f.n));
+    tr.appendChild(el("td", f.n ? fix(f.s) : "-"));
+    tr.appendChild(el("td", f.n ? signed(diff) : "-", f.n ? (diff > 1 ? "neg" : diff < -1 ? "pos" : "") : ""));
+    tr.appendChild(el("td", f.next, "team"));
+    tb.appendChild(tr);
+  });
+}
+
+/* ---------- Tabs ---------- */
+function route() {
+  const ids = ["home", "luck", "h2h", "form", "schedule"];
+  let id = (location.hash || "#home").slice(1);
+  if (!ids.includes(id)) id = "home";
+  ids.forEach(s => { document.getElementById(s).hidden = s !== id; });
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+}
+window.addEventListener("hashchange", route);
+route();
 
 async function main() {
   try {
@@ -125,8 +395,18 @@ async function main() {
     sel.value = live || gws.filter(g => status[g] === "Complete").pop() || gws[0];
     sel.onchange = () => renderMatches(matches, sel.value);
     renderMatches(matches, sel.value);
+
+    const games = toGames(matches);
+    const teams = [...new Set(games.flatMap(g => [g.away, g.home]))];
+    const order = standings.slice(1).map(r => r[1]).filter(t => teams.includes(t));
+    teams.forEach(t => { if (!order.includes(t)) order.push(t); });
+    renderLuck(games, teams);
+    renderH2H(games, teams, order);
+    renderForm(games, teams);
+    renderSchedule(games, teams);
   } catch (e) {
     document.getElementById("err").textContent = "Could not load data: " + e.message;
+    console.error(e);
   }
 }
 main();
