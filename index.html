@@ -39,6 +39,12 @@
   .lineTeam { fill:none; stroke:var(--accent); stroke-width:2.5; }
   .lineAvg { fill:none; stroke:var(--muted); stroke-width:1.5; stroke-dasharray:5 4; }
   .dot { fill:var(--accent); }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; margin:6px 0 10px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:var(--head); }
+  .card .t { font-size:.8rem; color:var(--muted); }
+  .card .v { font-weight:600; margin:3px 0; }
+  .card .d { font-size:.85rem; color:var(--muted); line-height:1.35; }
+  td.heat { text-align:center; }
 </style>
 </head>
 <body>
@@ -49,6 +55,10 @@
   <a href="#h2h" data-t="h2h">Head-to-Head</a>
   <a href="#form" data-t="form">Form</a>
   <a href="#schedule" data-t="schedule">Schedule</a>
+  <a href="#awards" data-t="awards">Awards</a>
+  <a href="#badges" data-t="badges">Badges</a>
+  <a href="#rivals" data-t="rivals">Rivals</a>
+  <a href="#sim" data-t="sim">Simulator</a>
 </nav>
 <p id="err"></p>
 
@@ -92,6 +102,38 @@
   <p class="note">Opponent strength = that opponent's average score so far. Each team's number is the average
   strength of the opponents still to face (including the live gameweek). Higher = harder run-in.</p>
   <div class="wrap"><table id="schedT"></table></div>
+</section>
+
+<section id="awards" hidden>
+  <h2>Weekly awards</h2>
+  <label for="awGw">Gameweek: </label><select id="awGw"></select>
+  <div class="cards" id="awardCards"></div>
+  <h2>Season records</h2>
+  <div class="cards" id="recordCards"></div>
+  <p class="note">Finished gameweeks only. "Heartbreak" = a draw by 9 to 10 points, just short of a win.
+  "Squeaker" = a win by 10 to 11 points, barely over the line.</p>
+</section>
+
+<section id="badges" hidden>
+  <h2>Badges</h2>
+  <p class="note">Based on finished gameweeks. Streaks are current runs of consecutive wins or losses (2 or more).</p>
+  <div class="cards" id="badgeCards"></div>
+</section>
+
+<section id="rivals" hidden>
+  <h2>Nemesis and victim</h2>
+  <p class="note">Victim = the opponent a team has done best against. Nemesis = the one that has done best against
+  them. Ranked by points per meeting, then average score margin. Finished gameweeks only.</p>
+  <div class="wrap"><table id="rivalsT"></table></div>
+</section>
+
+<section id="sim" hidden>
+  <h2>Season simulator</h2>
+  <p class="note" id="simNote"></p>
+  <div class="wrap"><table id="simT"></table></div>
+  <h2>Finishing position odds</h2>
+  <p class="note">Chance of finishing in each position at the end of gameweek 35. Darker green = more likely.</p>
+  <div class="wrap"><table id="heatT"></table></div>
 </section>
 
 <script>
@@ -192,9 +234,9 @@ function rankTeams(S, teams) {      // points, then points against, then points 
 }
 
 /* ---------- Luck ---------- */
-function renderLuck(games, teams) {
+function computeLuck(games, teams) {
   const P = perspectives(games);
-  if (!P.length) return empty("luckT", "No finished gameweeks yet.");
+  if (!P.length) return null;
   const S = {}; teams.forEach(t => S[t] = { w: 0, d: 0, l: 0, exp: 0, act: 0, pf: 0, pa: 0 });
   P.forEach(p => { const s = S[p.team]; s.pf += p.pf; s.pa += p.pa; s.act += PTS[outcome(p.pf - p.pa)]; });
   const byGw = {};
@@ -208,6 +250,11 @@ function renderLuck(games, teams) {
       S[t].exp += PTS[o] / (names.length - 1);
     }));
   });
+  return S;
+}
+function renderLuck(games, teams) {
+  const S = computeLuck(games, teams);
+  if (!S) return empty("luckT", "No finished gameweeks yet.");
   const actRank = rankTeams(S, teams);
   const order = teams.slice().sort((x, y) => S[y].exp - S[x].exp);
   const t = table("luckT", ["Strength rank", "Team", "All-play W-D-L", "Expected pts", "Actual pts", "Luck", "Table rank"], [1]);
@@ -363,9 +410,220 @@ function renderSchedule(games, teams) {
   });
 }
 
+
+/* ---------- Shared helpers for the fun tabs ---------- */
+function num(v) { return String(+Number(v).toFixed(2)); }
+function extremes(items, key, dir) {      // dir 1 = highest value, -1 = lowest; returns all ties
+  let best = null;
+  items.forEach(i => { const v = key(i) * dir; if (best === null || v > best + 1e-9) best = v; });
+  return items.filter(i => Math.abs(key(i) * dir - best) < 1e-9);
+}
+function card(box, title, value, detail) {
+  const c = el("div", null, "card");
+  c.appendChild(el("div", title, "t"));
+  c.appendChild(el("div", value, "v"));
+  c.appendChild(el("div", detail, "d"));
+  box.appendChild(c);
+}
+function gameText(g) { return g.away + " " + num(g.a) + " v " + num(g.h) + " " + g.home; }
+
+/* ---------- Awards ---------- */
+function weekAwards(wk) {
+  const out = [];
+  const sc = [];
+  wk.forEach(g => { sc.push({ t: g.away, v: g.a }); sc.push({ t: g.home, v: g.h }); });
+  const hi = extremes(sc, x => x.v, 1), lo = extremes(sc, x => x.v, -1);
+  out.push(["Top scorer", hi.map(x => x.t).join(" & "), num(hi[0].v) + " points"]);
+  out.push(["Wooden spoon", lo.map(x => x.t).join(" & "), num(lo[0].v) + " points"]);
+  const gm = wk.map(g => ({ g, m: Math.abs(g.a - g.h) }));
+  const blow = extremes(gm, x => x.m, 1)[0], close = extremes(gm, x => x.m, -1)[0];
+  out.push(["Biggest blowout", blow.g.a > blow.g.h ? blow.g.away : blow.g.home,
+            gameText(blow.g) + " (margin " + num(blow.m) + ")"]);
+  out.push(["Closest game", num(close.m) + " point margin",
+            gameText(close.g) + (close.m <= WIN_MARGIN ? " - a draw" : "")]);
+  const heart = gm.filter(x => x.m >= WIN_MARGIN - 1 && x.m <= WIN_MARGIN);
+  out.push(["Heartbreak", heart.length ? heart.map(x => (x.g.a > x.g.h ? x.g.away : x.g.home)).join(" & ") : "None",
+            heart.length ? heart.map(x => gameText(x.g)).join("; ") + " - just short of a win"
+                         : "No draw within a point of a win this week"]);
+  const squeak = gm.filter(x => x.m > WIN_MARGIN && x.m <= WIN_MARGIN + 1);
+  out.push(["Squeaker", squeak.length ? squeak.map(x => (x.g.a > x.g.h ? x.g.away : x.g.home)).join(" & ") : "None",
+            squeak.length ? squeak.map(x => gameText(x.g)).join("; ") + " - barely over the line"
+                          : "No win by 10 to 11 points this week"]);
+  return out;
+}
+function renderAwards(games) {
+  const done = games.filter(g => g.status === "Complete");
+  const box = document.getElementById("awardCards"), rec = document.getElementById("recordCards");
+  const sel = document.getElementById("awGw");
+  box.replaceChildren(); rec.replaceChildren(); sel.replaceChildren();
+  if (!done.length) { box.appendChild(el("p", "No finished gameweeks yet.", "note")); return; }
+  const gws = [...new Set(done.map(g => g.gw))].sort((a, b) => a - b);
+  gws.forEach(g => { const o = el("option", "GW " + g); o.value = g; sel.appendChild(o); });
+  sel.value = gws[gws.length - 1];
+  const draw = () => {
+    box.replaceChildren();
+    weekAwards(done.filter(g => String(g.gw) === String(sel.value))).forEach(a => card(box, a[0], a[1], a[2]));
+  };
+  sel.onchange = draw; draw();
+
+  const all = [];
+  done.forEach(g => { all.push({ t: g.away, v: g.a, gw: g.gw }); all.push({ t: g.home, v: g.h, gw: g.gw }); });
+  const hi = extremes(all, x => x.v, 1)[0], lo = extremes(all, x => x.v, -1)[0];
+  card(rec, "Highest score of the season", hi.t, num(hi.v) + " points in GW " + hi.gw);
+  card(rec, "Lowest score of the season", lo.t, num(lo.v) + " points in GW " + lo.gw);
+  const gm = done.map(g => ({ g, m: Math.abs(g.a - g.h) }));
+  const blow = extremes(gm, x => x.m, 1)[0], close = extremes(gm, x => x.m, -1)[0];
+  card(rec, "Biggest blowout", blow.g.a > blow.g.h ? blow.g.away : blow.g.home,
+       "GW " + blow.g.gw + ": " + gameText(blow.g) + " (margin " + num(blow.m) + ")");
+  card(rec, "Closest game", num(close.m) + " point margin", "GW " + close.g.gw + ": " + gameText(close.g));
+}
+
+/* ---------- Badges ---------- */
+function sd(a) { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) * (x - m)))); }
+function renderBadges(games, teams) {
+  const box = document.getElementById("badgeCards"); box.replaceChildren();
+  const P = perspectives(games), S = computeLuck(games, teams);
+  if (!P.length) { box.appendChild(el("p", "No finished gameweeks yet.", "note")); return; }
+  const by = {}; teams.forEach(t => by[t] = []);
+  P.forEach(p => by[p.team].push(p));
+  const info = teams.map(t => {
+    const rows = by[t].sort((a, b) => a.gw - b.gw);
+    const res = rows.map(p => outcome(p.pf - p.pa));
+    const kind = res[res.length - 1]; let run = 0;
+    for (let i = res.length - 1; i >= 0 && res[i] === kind; i--) run++;
+    const scores = rows.map(p => p.pf);
+    return { t, kind, run, sd: sd(scores), max: Math.max.apply(null, scores), luck: S[t].act - S[t].exp };
+  });
+  const who = list => list.map(x => x.t).join(" & ");
+  const hot = info.filter(x => x.kind === "W" && x.run >= 2), cold = info.filter(x => x.kind === "L" && x.run >= 2);
+  const hotTop = hot.length ? extremes(hot, x => x.run, 1) : [], coldTop = cold.length ? extremes(cold, x => x.run, 1) : [];
+  card(box, "Hot streak", hotTop.length ? who(hotTop) : "Nobody",
+       hotTop.length ? hotTop[0].run + " wins in a row" : "No team is on a winning run of 2 or more");
+  card(box, "Cold streak", coldTop.length ? who(coldTop) : "Nobody",
+       coldTop.length ? coldTop[0].run + " losses in a row" : "No team is on a losing run of 2 or more");
+  const lucky = extremes(info, x => x.luck, 1), unlucky = extremes(info, x => x.luck, -1);
+  card(box, "Lucky charm", who(lucky), signed(lucky[0].luck) + " points above what their scores deserve");
+  card(box, "Unluckiest", who(unlucky), signed(unlucky[0].luck) + " points below what their scores deserve");
+  const steady = extremes(info, x => x.sd, -1), wild = extremes(info, x => x.sd, 1);
+  card(box, "Mr Consistent", who(steady), "Steadiest scores (typical swing of " + fix(steady[0].sd) + " points)");
+  card(box, "Boom or bust", who(wild), "Wildest scores (typical swing of " + fix(wild[0].sd) + " points)");
+  const peak = extremes(info, x => x.max, 1);
+  card(box, "Peak performer", who(peak), "Season-high score of " + num(peak[0].max));
+  const kings = {}; teams.forEach(t => kings[t] = 0);
+  const byGw = {};
+  P.forEach(p => { (byGw[p.gw] = byGw[p.gw] || []).push(p); });
+  Object.values(byGw).forEach(rows => extremes(rows, x => x.pf, 1).forEach(x => kings[x.team]++));
+  const kl = teams.map(t => ({ t, k: kings[t] }));
+  const king = extremes(kl, x => x.k, 1);
+  card(box, "Weekly king", who(king), "Highest score of the week " + king[0].k + (king[0].k === 1 ? " time" : " times"));
+}
+
+/* ---------- Nemesis and victim ---------- */
+function renderRivals(games, teams, order) {
+  const P = perspectives(games);
+  if (!P.length) return empty("rivalsT", "No finished gameweeks yet.");
+  const R = {}; teams.forEach(a => R[a] = {});
+  P.forEach(p => {
+    const r = R[p.team][p.opp] || (R[p.team][p.opp] = { w: 0, d: 0, l: 0, n: 0, m: 0 });
+    r[outcome(p.pf - p.pa).toLowerCase()]++; r.n++; r.m += p.pf - p.pa;
+  });
+  const key = e => [(3 * e.r.w + e.r.d) / e.r.n, e.r.m / e.r.n];
+  const t = table("rivalsT", ["Team", "Victim", "Nemesis"], [0, 1, 2]);
+  const cell = e => {
+    const td = el("td", e.opp, "team");
+    td.appendChild(el("span", e.r.w + "-" + e.r.d + "-" + e.r.l + ", avg margin " + signed(e.r.m / e.r.n), "small"));
+    return td;
+  };
+  order.forEach(team => {
+    const list = Object.keys(R[team]).map(o => ({ opp: o, r: R[team][o] }));
+    if (!list.length) return;
+    list.sort((x, y) => key(y)[0] - key(x)[0] || key(y)[1] - key(x)[1]);
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", team, "team"));
+    tr.appendChild(cell(list[0]));
+    tr.appendChild(cell(list[list.length - 1]));
+    t.appendChild(tr);
+  });
+}
+
+/* ---------- Season simulator ---------- */
+function rng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a; t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(r) { return Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r()); }
+function pct(x, n) { if (x === 0) return "0%"; const p = 100 * x / n; return p < 1 ? "<1%" : Math.round(p) + "%"; }
+function renderSim(games, teams) {
+  const P = perspectives(games);
+  if (!P.length) { empty("simT", "No finished gameweeks yet."); empty("heatT", ""); return; }
+  const base = {}, mu = {}, spread = {};
+  teams.forEach(t => {
+    const rows = P.filter(p => p.team === t), v = rows.map(p => p.pf);
+    mu[t] = mean(v); spread[t] = Math.max(8, sd(v));
+    base[t] = { pts: 0, pf: 0, pa: 0 };
+    rows.forEach(p => { base[t].pts += PTS[outcome(p.pf - p.pa)]; base[t].pf += p.pf; base[t].pa += p.pa; });
+  });
+  const remaining = games.filter(g => g.status !== "Complete");
+  const N = 5000, rand = rng(20261221), n = teams.length;
+  const dist = {}, sumPts = {}, sumPos = {};
+  teams.forEach(t => { dist[t] = new Array(n).fill(0); sumPts[t] = 0; sumPos[t] = 0; });
+  const flip = { W: "L", L: "W", D: "D" };
+  for (let s = 0; s < N; s++) {
+    const cur = {};
+    teams.forEach(t => cur[t] = { pts: base[t].pts, pf: base[t].pf, pa: base[t].pa });
+    remaining.forEach(g => {
+      const a = mu[g.away] + spread[g.away] * gauss(rand), h = mu[g.home] + spread[g.home] * gauss(rand);
+      const o = outcome(a - h);
+      cur[g.away].pts += PTS[o]; cur[g.home].pts += PTS[flip[o]];
+      cur[g.away].pf += a; cur[g.away].pa += h; cur[g.home].pf += h; cur[g.home].pa += a;
+    });
+    const order = teams.slice().sort((x, y) => cur[y].pts - cur[x].pts || cur[y].pa - cur[x].pa || cur[y].pf - cur[x].pf);
+    order.forEach((t, i) => { dist[t][i]++; sumPos[t] += i + 1; });
+    teams.forEach(t => sumPts[t] += cur[t].pts);
+  }
+  document.getElementById("simNote").textContent =
+    "Plays the rest of the regular season (" + remaining.length + " matchups, including the live gameweek) " + N +
+    " times. Each team's score is drawn from its own average and typical swing so far, and your win/draw rule and " +
+    "tiebreakers are applied. It ignores injuries, fixtures and form, so treat it as a rough guide, not a prediction.";
+
+  const rows = teams.map(t => ({
+    t, now: base[t].pts, proj: sumPts[t] / N, avg: sumPos[t] / N, first: dist[t][0],
+    top4: dist[t].slice(0, 4).reduce((x, y) => x + y, 0), last: dist[t][n - 1]
+  })).sort((a, b) => b.first - a.first || a.avg - b.avg);
+  const tb = table("simT", ["Team", "Pts now", "Projected pts", "Avg finish", "1st", "Top 4", "Last"], [0]);
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", r.t, "team"));
+    tr.appendChild(el("td", r.now));
+    tr.appendChild(el("td", fix(r.proj)));
+    tr.appendChild(el("td", fix(r.avg)));
+    tr.appendChild(el("td", pct(r.first, N)));
+    tr.appendChild(el("td", pct(r.top4, N)));
+    tr.appendChild(el("td", pct(r.last, N)));
+    tb.appendChild(tr);
+  });
+  const heads = ["Team"]; for (let i = 1; i <= n; i++) heads.push(String(i));
+  const ht = table("heatT", heads, [0]);
+  rows.forEach(r => {
+    const tr = document.createElement("tr");
+    tr.appendChild(el("td", r.t, "team"));
+    dist[r.t].forEach(c => {
+      const td = el("td", pct(c, N), "heat");
+      td.style.background = "rgba(60,170,100," + (0.08 + 0.8 * c / N).toFixed(2) + ")";
+      tr.appendChild(td);
+    });
+    ht.appendChild(tr);
+  });
+}
+
 /* ---------- Tabs ---------- */
 function route() {
-  const ids = ["home", "luck", "h2h", "form", "schedule"];
+  const ids = ["home", "luck", "h2h", "form", "schedule", "awards", "badges", "rivals", "sim"];
   let id = (location.hash || "#home").slice(1);
   if (!ids.includes(id)) id = "home";
   ids.forEach(s => { document.getElementById(s).hidden = s !== id; });
@@ -404,6 +662,10 @@ async function main() {
     renderH2H(games, teams, order);
     renderForm(games, teams);
     renderSchedule(games, teams);
+    renderAwards(games);
+    renderBadges(games, teams);
+    renderRivals(games, teams, order);
+    renderSim(games, teams);
   } catch (e) {
     document.getElementById("err").textContent = "Could not load data: " + e.message;
     console.error(e);
