@@ -45,10 +45,28 @@
   .card .v { font-weight:600; margin:3px 0; }
   .card .d { font-size:.85rem; color:var(--muted); line-height:1.35; }
   td.heat { text-align:center; }
+  body.pl { --accent:#1b5fbf; }
+  @media (prefers-color-scheme: dark) { body.pl { --accent:#7db4ff; } }
+  p.sub { margin:0 0 10px; color:var(--muted); font-size:.9rem; }
+  .seg { display:flex; gap:0; margin:0 0 10px; }
+  .seg a { flex:1; text-align:center; padding:9px 0; border:1px solid var(--line); color:var(--fg);
+           text-decoration:none; font-weight:600; }
+  .seg a:first-child { border-radius:10px 0 0 10px; } .seg a:last-child { border-radius:0 10px 10px 0; }
+  .seg a.on { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  .ctrls { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 10px; }
+  .ctrls label { font-size:.75rem; color:var(--muted); display:block; }
+  .ctrls select, .ctrls input { font-size:.95rem; padding:6px; margin:0; max-width:100%; }
+  h3 { font-size:.95rem; margin:18px 0 6px; }
+  button.more { font-size:1rem; padding:8px 14px; margin:10px 0; }
+  .tag { display:inline-block; font-size:.7rem; padding:1px 6px; border-radius:999px;
+         background:var(--win); margin-left:4px; }
+  td.plname { text-align:left; } 
 </style>
 </head>
 <body>
 <h1>Fantrax League Hub</h1>
+<p class="sub" id="sub"></p>
+<div class="seg"><a href="#home" id="segTeams">Teams</a><a href="#players" id="segPlayers">Players</a></div>
 <nav id="tabs">
   <a href="#home" data-t="home">League</a>
   <a href="#luck" data-t="luck">Luck</a>
@@ -59,6 +77,10 @@
   <a href="#badges" data-t="badges">Badges</a>
   <a href="#rivals" data-t="rivals">Rivals</a>
   <a href="#sim" data-t="sim">Simulator</a>
+</nav>
+<nav id="ptabs" hidden>
+  <a href="#players" data-t="players">Browse</a>
+  <a href="#hot" data-t="hot">Hot pickups</a>
 </nav>
 <p id="err"></p>
 
@@ -134,6 +156,44 @@
   <h2>Finishing position odds</h2>
   <p class="note">Chance of finishing in each position at the end of gameweek 35. Darker green = more likely.</p>
   <div class="wrap"><table id="heatT"></table></div>
+</section>
+
+<section id="players" hidden>
+  <h2>Players</h2>
+  <p class="note" id="plNote"></p>
+  <div class="ctrls">
+    <div><label for="plView">Show</label><select id="plView">
+      <option value="avail">Available</option><option value="rost">Rostered</option><option value="all">All players</option></select></div>
+    <div><label for="plPos">Position</label><select id="plPos">
+      <option value="">All</option><option>G</option><option>D</option><option>M</option><option>F</option></select></div>
+    <div><label for="plOwner">Owner</label><select id="plOwner"><option value="">Anyone</option></select></div>
+    <div><label for="plSort">Sort by</label><select id="plSort">
+      <option value="season">Season points</option><option value="spg">Season points per game</option>
+      <option value="L7g">Last 7 days (per game)</option><option value="L14g">Last 14 days (per game)</option>
+      <option value="L30g">Last 30 days (per game)</option><option value="form">Form (last 14 vs season)</option>
+      <option value="GW">This gameweek points</option><option value="ros">Rostered %</option>
+      <option value="chg">Rostered % change</option></select></div>
+    <div><label for="plMin">Min. games played</label><select id="plMin">
+      <option value="0">Any</option><option value="3">3+</option><option value="5">5+</option><option value="10">10+</option></select></div>
+    <div><label for="plQ">Search</label><input id="plQ" type="search" placeholder="Name or club"></div>
+  </div>
+  <div class="wrap"><table id="plT"></table></div>
+  <button class="more" id="plMore">Show more</button>
+</section>
+
+<section id="hot" hidden>
+  <h2>Hot pickups</h2>
+  <p class="note">Only players who are available to pick up. Form compares points per game over the last
+  14 days with the whole season.</p>
+  <h3>In form right now</h3>
+  <p class="note">Best points per game over the last 14 days (at least 2 games).</p>
+  <div class="wrap"><table id="hotT"></table></div>
+  <h3>Rising ownership</h3>
+  <p class="note">Biggest increase in the share of teams rostering them.</p>
+  <div class="wrap"><table id="risingT"></table></div>
+  <h3>Best available by position</h3>
+  <p class="note">Top 3 per position by season points per game (at least 5 games).</p>
+  <div class="wrap"><table id="bestPosT"></table></div>
 </section>
 
 <script>
@@ -621,16 +681,158 @@ function renderSim(games, teams) {
   });
 }
 
+
+/* ---------- Players (separate from the team tabs) ---------- */
+let PL = [], plShown = 50;
+const $ = id => document.getElementById(id);
+function toPlayers(rows) {
+  const idx = {}; rows[0].forEach((c, i) => idx[c] = i);
+  const g = (r, k) => (k in idx ? r[idx[k]] : "");
+  const f = v => { const n = parseFloat(String(v).replace(/[^0-9.\-+]/g, "")); return isNaN(n) ? 0 : n; };
+  return rows.slice(1).map(r => {
+    const p = { id: g(r, "ID"), name: g(r, "Player"), team: g(r, "Team"), pos: g(r, "Pos"),
+                status: g(r, "Status"), avail: g(r, "Available") === "Y", opp: g(r, "Opponent"),
+                season: f(g(r, "Season_FPts")), spg: f(g(r, "Season_FPG")),
+                ros: f(g(r, "Ros")), chg: f(g(r, "Change")) };
+    ["L7", "L14", "L30", "GW"].forEach(k => {
+      p[k] = f(g(r, k + "_FPts")); p[k + "g"] = f(g(r, k + "_FPG"));
+      p[k + "n"] = p[k + "g"] > 0 ? Math.round(p[k] / p[k + "g"]) : 0;
+    });
+    p.gp = p.spg > 0 ? Math.round(p.season / p.spg) : 0;
+    p.form = p.L14n >= 2 ? p.L14g - p.spg : null;
+    return p;
+  });
+}
+function hasPos(p, pos) { return p.pos.split(",").map(x => x.trim()).includes(pos); }
+function nameCell(p) {
+  const td = el("td", p.name, "team plname");
+  td.appendChild(el("span", p.pos + " - " + p.team, "small"));
+  return td;
+}
+function ownerCell(p) {
+  if (!p.avail) return el("td", p.status, "team");
+  const td = el("td", "Available", "team pos");
+  td.appendChild(el("span", p.status, "small"));
+  return td;
+}
+function formCell(p) {
+  return p.form === null ? el("td", "-") : el("td", signed(p.form), p.form > 1 ? "pos" : p.form < -1 ? "neg" : "");
+}
+function renderPlayers() {
+  const view = $("plView").value, pos = $("plPos").value, owner = $("plOwner").value;
+  const sort = $("plSort").value, minGp = +$("plMin").value, q = $("plQ").value.trim().toLowerCase();
+  $("plOwner").disabled = view === "avail";
+  let list = PL.filter(p =>
+    (view === "all" || (view === "avail" ? p.avail : !p.avail)) &&
+    (!pos || hasPos(p, pos)) &&
+    (!owner || view === "avail" || p.status === owner) &&
+    p.gp >= minGp &&
+    (!q || p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q)));
+  const key = p => sort === "form" ? (p.form === null ? -1e9 : p.form) : p[sort];
+  list.sort((a, b) => key(b) - key(a));
+  const total = list.length;
+  list = list.slice(0, plShown);
+  const t = table("plT", ["Player", "Owner", "Pts", "Pts/G", "L7", "L14", "L30", "This GW", "Form", "Ros %", "Chg"], [0, 1]);
+  list.forEach(p => {
+    const tr = document.createElement("tr");
+    tr.appendChild(nameCell(p));
+    tr.appendChild(ownerCell(p));
+    tr.appendChild(el("td", fix(p.season)));
+    tr.appendChild(el("td", fix(p.spg, 2)));
+    ["L7", "L14", "L30"].forEach(k => {
+      const td = el("td", p[k + "n"] ? fix(p[k + "g"], 1) : "-");
+      td.title = p[k + "n"] + " games";
+      tr.appendChild(td);
+    });
+    tr.appendChild(el("td", fix(p.GW)));
+    tr.appendChild(formCell(p));
+    tr.appendChild(el("td", fix(p.ros, 0)));
+    tr.appendChild(el("td", signed(p.chg).replace(".0", ""), p.chg > 0 ? "pos" : p.chg < 0 ? "neg" : ""));
+    t.appendChild(tr);
+  });
+  if (!list.length) empty("plT", "No players match these filters.");
+  $("plMore").hidden = total <= plShown;
+  $("plMore").textContent = "Show more (" + (total - plShown) + " more)";
+}
+function listTable(id, headers, rows, cells) {
+  const t = table(id, headers, [0]);
+  if (!rows.length) { empty(id, "Nothing to show yet."); return; }
+  rows.forEach(p => { const tr = document.createElement("tr"); cells(p).forEach(c => tr.appendChild(c)); t.appendChild(tr); });
+}
+function renderHot() {
+  const av = PL.filter(p => p.avail);
+  listTable("hotT", ["Player", "Last 14 pts/G", "Games", "Season pts/G", "Form"],
+    av.filter(p => p.L14n >= 2).sort((a, b) => b.L14g - a.L14g).slice(0, 15),
+    p => [nameCell(p), el("td", fix(p.L14g)), el("td", p.L14n), el("td", fix(p.spg)), formCell(p)]);
+  listTable("risingT", ["Player", "Ros % now", "Change", "Season pts/G"],
+    av.filter(p => p.chg > 0).sort((a, b) => b.chg - a.chg || b.ros - a.ros).slice(0, 10),
+    p => [nameCell(p), el("td", fix(p.ros, 0)), el("td", signed(p.chg).replace(".0", ""), "pos"), el("td", fix(p.spg))]);
+  const best = [];
+  ["G", "D", "M", "F"].forEach(pos => av.filter(p => hasPos(p, pos) && p.gp >= 5)
+    .sort((a, b) => b.spg - a.spg).slice(0, 3).forEach(p => best.push({ pos, p })));
+  listTable("bestPosT", ["Player", "Pos", "Season pts/G", "Games", "Last 14 pts/G"], best,
+    x => [nameCell(x.p), el("td", x.pos), el("td", fix(x.p.spg)), el("td", x.p.gp), el("td", x.p.L14n ? fix(x.p.L14g) : "-")]);
+}
+function playersUnavailable(msg) {
+  $("plNote").textContent = msg;
+  empty("plT", msg); ["hotT", "risingT", "bestPosT"].forEach(i => empty(i, msg));
+  $("plMore").hidden = true;
+}
+async function mainPlayers() {
+  try {
+    const rows = await load("players/players.csv");
+    PL = toPlayers(rows);
+    if (!PL.length) throw new Error("no players in file");
+    const owners = [...new Set(PL.filter(p => !p.avail).map(p => p.status))].sort();
+    owners.forEach(o => { const e = el("option", o); e.value = o; $("plOwner").appendChild(e); });
+    let note = "";
+    try {
+      const res = await fetch(BASE + "players/updated.txt?t=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const d = new Date((await res.text()).trim());
+        if (!isNaN(d)) {
+          const hrs = (Date.now() - d.getTime()) / 36e5;
+          note = "Player data updated " + d.toLocaleString() + (hrs > 12 ? " (more than 12 hours old, check the player workflow)" : "") + ". ";
+        }
+      }
+    } catch (e) { /* the note is optional */ }
+    $("plNote").textContent = note + "Points are your league's fantasy points. L7, L14 and L30 are points per game over the last 7, 14 and 30 days.";
+    ["plView", "plPos", "plOwner", "plSort", "plMin"].forEach(i => $(i).onchange = () => { plShown = 50; renderPlayers(); });
+    $("plQ").oninput = () => { plShown = 50; renderPlayers(); };
+    $("plMore").onclick = () => { plShown += 50; renderPlayers(); };
+    renderPlayers(); renderHot();
+  } catch (e) {
+    playersUnavailable("Player data isn't available yet. It appears after the player workflow has run once.");
+    console.error(e);
+  }
+}
+
 /* ---------- Tabs ---------- */
+const TEAM_TABS = ["home", "luck", "h2h", "form", "schedule", "awards", "badges", "rivals", "sim"];
+const PLAYER_TABS = ["players", "hot"];
+let lastTeam = "home", lastPlayer = "players";
+const SUBS = { teams: "Teams: standings, matchups and analysis of how the 8 teams are doing.",
+               players: "Players: who is available, who is rostered, and who is in form." };
 function route() {
-  const ids = ["home", "luck", "h2h", "form", "schedule", "awards", "badges", "rivals", "sim"];
+  const all = TEAM_TABS.concat(PLAYER_TABS);
   let id = (location.hash || "#home").slice(1);
-  if (!ids.includes(id)) id = "home";
-  ids.forEach(s => { document.getElementById(s).hidden = s !== id; });
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+  if (!all.includes(id)) id = "home";
+  const group = PLAYER_TABS.includes(id) ? "players" : "teams";
+  if (group === "players") lastPlayer = id; else lastTeam = id;
+  all.forEach(s => { document.getElementById(s).hidden = s !== id; });
+  document.body.classList.toggle("pl", group === "players");
+  document.getElementById("tabs").hidden = group !== "teams";
+  document.getElementById("ptabs").hidden = group !== "players";
+  document.querySelectorAll("#tabs a, #ptabs a").forEach(a => a.classList.toggle("on", a.dataset.t === id));
+  document.getElementById("segTeams").href = "#" + lastTeam;
+  document.getElementById("segPlayers").href = "#" + lastPlayer;
+  document.getElementById("segTeams").classList.toggle("on", group === "teams");
+  document.getElementById("segPlayers").classList.toggle("on", group === "players");
+  document.getElementById("sub").textContent = SUBS[group];
 }
 window.addEventListener("hashchange", route);
 route();
+mainPlayers();
 
 async function main() {
   try {
